@@ -1,6 +1,6 @@
 # data.json から読みもの記事（guide/*.html）とサイトマップを作る。
 # 使い方: python3 tools/build_guides.py
-import json, html, re, os, datetime
+import json, html, re, os, datetime, collections, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://t-t0823.github.io/sports-rental-joken/"
@@ -123,6 +123,84 @@ guide("at-only", "AT限定免許で乗れるスポーツカー・スーパーカ
 {table(atrows)}
 <p><a href="../">トップページ</a>で「AT限定免許」にチェックを入れると、AT車で借りられる店だけを判定できます。</p>""")
 
+
+# ---- 地域別・車種別ページ（検索されやすい「地域名／車種名 ＋ レンタカー」向け） ----
+def ok_at(d): return d["trans"] in ("AT", "2ペダル", "MT/AT", "車種による")
+def ok_mt(d): return "MT" in d["trans"] or d["trans"] == "車種による"
+def youngest(rows):
+    k = [d for d in rows if known(d)]
+    nolim = [d for d in k if d["age"] is None and d.get("ageRule") == "none"]
+    if nolim: return f'{e(nolim[0]["shop"])}（年齢制限なし）'
+    a = [d for d in k if d["age"] is not None]
+    if not a: return ""
+    m = min(a, key=lambda d: (d["age"], d["years"] if d["years"] is not None else 99))
+    return f'{e(m["shop"])}（{m["age"]}歳から）'
+def summary(rows, label):
+    if not rows: return ""
+    k = [d for d in rows if known(d)]
+    y = youngest(rows)
+    s = f'<div class="sum"><b>{e(label)}のまとめ</b><ul><li>見つかった店・プラン：<b>{len(rows)}件</b>（条件が分かっているのは{len(k)}件）</li>'
+    if y: s += f'<li>年齢の条件がいちばんゆるい店：{y}</li>'
+    s += f'<li>MT車がある店：{sum(map(ok_mt, rows))}件 ／ AT車がある店：{sum(map(ok_at, rows))}件</li></ul></div>'
+    return s
+def faq(items):
+    q = "".join(f'<h3>{e(a)}</h3><p>{b}</p>' for a, b in items)
+    ld = json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":re.sub(r"<[^>]+>","",b)}} for a,b in items]}, ensure_ascii=False)
+    return f'<h2>よくある質問</h2>{q}<script type="application/ld+json">{ld}</script>'
+def agefaq(rows, label):
+    y = youngest(rows)
+    if not y: return (f"{label}は何歳から借りられますか？", "店によって違います。条件が公式に書かれていない店が多いので、予約の前に確認してください。")
+    return (f"{label}は何歳から借りられますか？", f"今わかっている中では、{y}がいちばんゆるい条件です。多くの店は21〜25歳以上・免許1〜3年以上を条件にしています。")
+
+PREFS = [("tokyo","東京都","東京"),("osaka","大阪府","大阪"),("nagoya","愛知県","名古屋・愛知"),("kanagawa","神奈川県","神奈川・横浜"),
+         ("hokkaido","北海道","北海道・札幌"),("fukuoka","福岡県","福岡"),("okinawa","沖縄県","沖縄"),("hyogo","兵庫県","神戸・兵庫")]
+REGION_SLUGS = []
+for slug, pref, label in PREFS:
+    rows = sort([d for d in D if pref in d.get("prefs", [])])
+    if len(rows) < 4: continue
+    REGION_SLUGS.append(("area-" + slug, label))
+    ar = collections.Counter(a for d in rows for a in d["areas"]).most_common(1)[0][0]
+    guide("area-" + slug, f"{label}でスポーツカーを借りられるレンタカー｜年齢・免許の条件と料金",
+     f"{label}でスポーツカー・高級車・MT車を借りられるレンタカー店{len(rows)}件を、年齢・免許の年数の条件と料金の目安つきで比較しました。",
+     f"""<p>{label}でスポーツカーや高級車、MT車を借りられるレンタカー店を、貸出の条件（年齢・免許を取ってからの年数）と料金の目安と一緒にまとめました。</p>
+{summary(rows, label)}
+<h2>{label}の店の一覧</h2>
+{table(rows)}
+{faq([agefaq(rows, label + "のスポーツカーのレンタカー"),
+      (f"{label}でMT車のスポーツカーは借りられますか？", f"はい。{label}ではMT車を扱う店・プランが{sum(map(ok_mt, rows))}件あります。MT車は「MT免許を取ってから○年以上」が条件になることが多いので、AT限定を解除した人は特に注意してください。"),
+      ("AT限定免許でも借りられますか？", f"AT車のある店・プランが{sum(map(ok_at, rows))}件あります。GT-R（R35）やポルシェ、フェアレディZのAT車などはAT限定でも運転できます。")])}
+<p>自分の年齢と免許の年数を入れて判定するには、<a href="../?area={urllib.parse.quote(ar)}&amp;pref={urllib.parse.quote(pref)}">トップページ（{e(pref)}で絞り込み済み）</a>を使ってください。</p>""")
+
+CARS = [
+ ("gr86","GR86・86・BRZ", r"GR ?86|GT86|86 GT|(^|[・（ ])86(?![0-9])|BRZ", "トヨタGR86（86）とスバルBRZは兄弟車で、FRの扱いやすいスポーツカーとしてレンタカーでも人気です。MT・ATの両方があります。"),
+ ("roadster","ロードスター", r"ロードスター", "マツダ ロードスターは軽くて扱いやすいオープンカーです。MT車が多く、初めてのスポーツカーとして借りる人もたくさんいます。"),
+ ("civic","シビック TYPE R・RS", r"シビック", "ホンダ シビック TYPE R（FL5など）とシビック RSは、6速MTだけのモデルです。MT免許が必要で、MT免許を取ってからの年数を条件にする店があります。"),
+ ("fairlady-z","フェアレディZ", r"フェアレディ ?Z", "日産フェアレディZ（RZ34・Z34など）は、6速MTと9速ATの両方があります。店舗ごとにMT/ATと条件が違うことがあるので注意してください。"),
+ ("skyline","スカイライン・スカイラインGT-R", r"スカイライン|R3[234]|BNR3", "スカイラインGT-R（R32・R33・R34）はすべてMT車で、主に旧車・JDM専門店が貸し出しています。台数が少なく料金も高めです。"),
+ ("porsche","ポルシェ（911・718・カイエンなど）", r"ポルシェ|911|ボクスター|718|カイエン|タイカン", "ポルシェは911・718（ボクスター・ケイマン）・タイカン・カイエンなどが借りられます。ほとんどが2ペダル（PDK）なので、AT限定免許でも運転できるものが多いです。"),
+ ("gr-yaris","GRヤリス", r"GR ?ヤリス", "トヨタ GRヤリスは4WDのホットハッチで、6速MTと8速ATがあります。取り扱う店はまだ少なめです。"),
+ ("supra","GRスープラ・スープラ", r"スープラ", "トヨタ GRスープラはATが中心で、6速MTのモデルもあります。80スープラ（JZA80）を扱う旧車専門店もあります。"),
+ ("swift-sport","スイフトスポーツ", r"スイフト ?スポーツ", "スズキ スイフトスポーツは、安い料金でMTのスポーツ走行を楽しめる車です。年齢制限なしの店もあり、若い人でも借りやすい車種です。"),
+ ("rx7","RX-7", r"RX-?7", "マツダ RX-7（FD3S・FC3S）はロータリーエンジンのスポーツカーで、主に旧車・JDM専門店が扱っています。"),
+ ("s660","S660・コペン（軽スポーツ）", r"S660|コペン|ビート", "ホンダ S660やダイハツ コペンなどの軽スポーツカーは、料金が安く条件もゆるめのことが多いです。"),
+ ("supercar","フェラーリ・ランボルギーニなどのスーパーカー", r"フェラーリ|ランボルギーニ|ウラカン|マクラーレン", "フェラーリやランボルギーニなどのスーパーカーは2ペダルなので、AT限定免許でも運転できます。年齢・免許の条件と保証金（デポジット）が厳しめです。"),
+]
+CAR_SLUGS = []
+for slug, name, pat, intro in CARS:
+    rows = sort([d for d in D if re.search(pat, d["cars"] + d["plan"])])
+    if len(rows) < 2: continue
+    CAR_SLUGS.append(("car-" + slug, name))
+    guide("car-" + slug, f"{name}をレンタカーで借りるには？年齢・免許の条件と料金を比較",
+     f"{name}を借りられるレンタカー店{len(rows)}件の、年齢・免許の年数・MT/ATの条件と料金の目安をまとめました。",
+     f"""<p>{intro}</p>
+{summary(rows, name)}
+<h2>{name}を借りられる店</h2>
+<p>同じ店でも車種ごとに条件が違うことがあります。「主な車種」の欄で、{name}が含まれているか確認してください。</p>
+{table(rows)}
+{faq([agefaq(rows, name),
+      (f"{name}のレンタカー料金はいくらくらいですか？", "店や時期によって大きく違います。上の表の「料金の目安」を参考にして、正確な料金は各店の公式ページで確認してください。")])}
+<p>自分の年齢と免許の年数で判定するには、<a href="../">トップページ</a>の「車種から探す」を使ってください。</p>""")
+
 STYLE = """body{margin:0;background:#0e1013;color:#e8ecef;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.8}
 .wrap{max-width:900px;margin:0 auto;padding:24px 18px 48px}a{color:#f0b429}
 h1{font-size:23px;line-height:1.5;margin:8px 0 14px}h2{font-size:18px;margin:30px 0 10px;border-left:4px solid #f0b429;padding-left:10px}
@@ -134,6 +212,7 @@ tr{border:1px solid #2a3036;border-radius:10px;margin-bottom:10px;padding:8px 12
 td{border:0;padding:3px 0;display:grid;grid-template-columns:6.5em 1fr;gap:8px}td.sh{display:block;font-size:15px;padding-bottom:6px;border-bottom:1px solid #2a3036;margin-bottom:4px}
 td::before{content:attr(data-l);color:#9aa4ad;font-size:12px}td.sh::before{content:none}}
 .pr{font-size:10px;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:5px;color:#f0b429}
+.sum{margin:14px 0;padding:12px 16px;border:1px solid #2a3036;border-radius:12px;background:#14171b}.sum ul{margin:6px 0 0;padding-left:20px}h3{font-size:15px;margin:18px 0 4px}
 .cta{display:inline-block;margin-top:18px;padding:10px 16px;background:#f0b429;color:#111;border-radius:9px;font-weight:700;text-decoration:none}
 .list a{display:block;padding:10px 0;border-bottom:1px solid #2a3036;text-decoration:none}nav{font-size:13px}
 .prbox{margin:22px 0;padding:14px 16px;border:1px solid #3a3320;background:#1a1710;border-radius:12px;font-size:14px}.prbox a{font-weight:700;margin-left:4px}
@@ -158,7 +237,17 @@ def page(path, title, desc, body, canonical):
 os.makedirs(os.path.join(ROOT, "guide"), exist_ok=True)
 for slug, title, desc, body in GUIDES:
     open(os.path.join(ROOT, "guide", slug + ".html"), "w").write(page(slug, title, desc, body, BASE + "guide/" + slug + ".html"))
-idx = '<ul class="list" style="list-style:none;padding:0">' + "".join(f'<li><a href="{s}.html"><b>{e(t)}</b><br><small>{e(ds)}</small></a></li>' for s, t, ds, _ in GUIDES) + "</ul>"
+def lst(items): return '<ul class="list" style="list-style:none;padding:0">' + "".join(f'<li><a href="{s}.html"><b>{e(t)}</b><br><small>{e(ds)}</small></a></li>' for s, t, ds, _ in items) + "</ul>"
+idx = ("<h2>条件・テーマ別</h2>" + lst([g for g in GUIDES if not g[0].startswith(("area-","car-"))])
+       + "<h2>地域別</h2>" + lst([g for g in GUIDES if g[0].startswith("area-")])
+       + "<h2>車種別</h2>" + lst([g for g in GUIDES if g[0].startswith("car-")]))
+# トップページの「読みもの」欄も更新
+top = open(os.path.join(ROOT, "index.html")).read()
+links = ('<ul><li><a href="guide/young-21.html">21歳・免許1年でも借りられる店</a></li><li><a href="guide/mt-license-years.html">MT免許の年数の数え方とAT限定解除の注意点</a></li><li><a href="guide/gtr-rental.html">GT-Rをレンタカーで借りるには</a></li><li><a href="guide/at-only.html">AT限定で乗れるスポーツカー・スーパーカー</a></li><li><a href="guide/kansai.html">大阪・関西の店まとめ</a></li><li><a href="guide/kanto.html">東京・関東の店まとめ</a></li></ul>'
+         + '<p class="gl"><b>地域から：</b>' + "".join(f'<a href="guide/{s}.html">{e(n)}</a>' for s, n in REGION_SLUGS) + '</p>'
+         + '<p class="gl"><b>車種から：</b>' + "".join(f'<a href="guide/{s}.html">{e(n)}</a>' for s, n in CAR_SLUGS) + '</p>')
+top = re.sub(r'(<section class="about panel guides">\s*<h2>読みもの</h2>\s*).*?(\s*</section>)', lambda m: m.group(1) + links + m.group(2), top, count=1, flags=re.S)
+open(os.path.join(ROOT, "index.html"), "w").write(top)
 open(os.path.join(ROOT, "guide", "index.html"), "w").write(page("index", "読みもの一覧", "スポーツカー・高級車レンタカーの貸出条件についての記事一覧です。", "<p>スポーツカー・高級車のレンタカーを借りるときに役立つ記事です。</p>" + idx, BASE + "guide/"))
 urls = [BASE, BASE + "guide/", BASE + "privacy.html"] + [BASE + "guide/" + s + ".html" for s, *_ in GUIDES]
 open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n")
