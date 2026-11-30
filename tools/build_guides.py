@@ -5,7 +5,8 @@ import json, html, re, os, datetime, collections, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://t-t0823.github.io/sports-rental-joken/"
 D = [d for d in json.load(open(os.path.join(ROOT, "data.json"))) if d.get("active")]
-TODAY = max(d["checked"] for d in D)
+TODAY = max(d["checked"] for d in D)  # 掲載データの確認日
+BUILT = datetime.date.today().isoformat()  # サイトマップの更新日
 e = html.escape
 
 def num(v): return "?" if v is None else str(v)
@@ -250,5 +251,5 @@ top = re.sub(r'(<section class="about panel guides">\s*<h2>読みもの</h2>\s*)
 open(os.path.join(ROOT, "index.html"), "w").write(top)
 open(os.path.join(ROOT, "guide", "index.html"), "w").write(page("index", "読みもの一覧", "スポーツカー・高級車レンタカーの貸出条件についての記事一覧です。", "<p>スポーツカー・高級車のレンタカーを借りるときに役立つ記事です。</p>" + idx, BASE + "guide/"))
 urls = [BASE, BASE + "guide/", BASE + "privacy.html"] + [BASE + "guide/" + s + ".html" for s, *_ in GUIDES]
-open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{BUILT}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 print(len(GUIDES), "guides;", {s: b.count("<tr>") - 1 for s, _, _, b in GUIDES})
