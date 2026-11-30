@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://t-t0823.github.io/sports-rental-joken/sitemap.xml
