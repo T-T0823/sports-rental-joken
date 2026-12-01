@@ -858,18 +858,18 @@
   "areas": [
    "関東"
   ],
-  "areaText": "埼玉県内の店舗（武蔵浦和駅前店・春日部店を除く）",
+  "areaText": "新埼玉の県内店舗（武蔵浦和駅前店・春日部店では貸出なし）",
   "trans": "MT",
   "age": null,
   "years": null,
-  "mtFromMt": true,
-  "extra": "契約者本人の運転に限る・サーキット不可",
-  "note": "FAQでは「貸出条件は特にございません（未成年は保護者の同意が必要。GRヤリスなど一部車種は未成年不可）」。GR86・GRヤリスはMT免許の人に限る。",
+  "mtFromMt": false,
+  "extra": "普通MT免許の人に限る・契約者の運転に限る（事前に申し出た追加運転者は可）・サーキット不可・クレジットカード払いのみ",
+  "note": "公式FAQのGR86・GRヤリスの貸出条件は「普通自動車（マニュアル）免許の方に限る」まで。免許を取ってからの最低年数は書かれていないので、店舗に確認を。一般の貸出条件は「特にない」（未成年は保護者の同意が必要、GRヤリスなど一部車種は未成年不可、高校生は不可）。※別会社の「トヨタレンタリース埼玉」とは別。",
   "conf": "official",
-  "checked": "2026-11-24",
+  "checked": "2026-12-01",
   "active": true,
   "id": "toyota-saitama",
-  "shop": "トヨタレンタリース埼玉",
+  "shop": "トヨタレンタリース新埼玉",
   "plan": "GR86・GRヤリス（MT）",
   "cars": "トヨタ GR86・GRヤリス（MT）",
   "src": "https://toyota-rlss.co.jp/faq-cat/rental-car",
@@ -877,7 +877,33 @@
    "埼玉県"
   ],
   "ageRule": "none",
-  "yearsRule": "none"
+  "yearsRule": "unstated"
+ },
+ {
+  "id": "toyota-saitama-rl",
+  "shop": "トヨタレンタリース埼玉",
+  "plan": "GR86（SP1クラス）",
+  "cars": "トヨタ GR86",
+  "areas": [
+   "関東"
+  ],
+  "areaText": "トヨタレンタリース埼玉の取扱店（出発店は公式サイトで確認）",
+  "prefs": [
+   "埼玉県"
+  ],
+  "trans": "車種による",
+  "age": null,
+  "years": null,
+  "ageRule": "unstated",
+  "yearsRule": "unstated",
+  "mtFromMt": false,
+  "extra": "サーキット・競技・ドリフト走行は禁止・クレジットカード払いのみ",
+  "price": "6時間 約1万円／24時間 約1.7万円",
+  "src": "https://saitama.rl-toyota.co.jp/rentalcar/car_list/sports/86/",
+  "conf": "official",
+  "checked": "2026-12-01",
+  "active": true,
+  "note": "GR86のページにある条件は「サーキット等の禁止」と「カード払いのみ」だけで、年齢や免許の年数は書かれていない。MT/ATも店舗で確認を。※「トヨタレンタリース新埼玉」とは別会社。"
  },
  {
   "areas": [
@@ -894,9 +920,9 @@
   "years": null,
   "mtFromMt": false,
   "extra": "クレジットカード払いのみ",
-  "note": "条件は地域の運営会社ごとに違う（例：埼玉はMT免許3年以上）。予約前に出発店舗へ確認が必要。／GR86のページに年齢・年数の条件は書かれていない。トヨタレンタカー公式FAQでは「原則として初心者や未成年でも利用できるが、店舗によっては年齢制限がある」とされている。",
+  "note": "条件は地域の運営会社ごとに違う。予約前に出発店舗へ確認が必要。／GR86のページに年齢・年数の条件は書かれていない。トヨタレンタカー公式FAQでは「原則として初心者や未成年でも利用できるが、店舗によっては年齢制限がある」とされている。",
   "conf": "official",
-  "checked": "2026-11-24",
+  "checked": "2026-12-01",
   "active": true,
   "id": "toyota-national",
   "shop": "トヨタレンタカー",
