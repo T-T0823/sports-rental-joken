@@ -3,7 +3,7 @@
 import json, html, re, os, datetime, collections, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "https://t-t0823.github.io/sports-rental-joken/"
+BASE = "https://sportscar-rental.pages.dev/"
 D = [d for d in json.load(open(os.path.join(ROOT, "data.json"))) if d.get("active")]
 TODAY = max(d["checked"] for d in D)  # 掲載データの確認日
 BUILT = datetime.date.today().isoformat()  # サイトマップの更新日
@@ -222,10 +222,10 @@ footer{color:#9aa4ad;font-size:12px;border-top:1px solid #2a3036;padding:18px;te
 def page(path, title, desc, body, canonical):
     note = '<p class="meta">当サイトはアフィリエイト広告（「PR」と表示したリンク）を利用しています。</p>'
     return f"""<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja"><head><meta charset="utf-8"><script>if(location.hostname.endsWith("github.io"))location.replace("https://sportscar-rental.pages.dev"+location.pathname.replace(/^\\/sports-rental-joken/,"").replace(/\\.html$/,"").replace(/\\/index$/,"/")+location.search+location.hash)</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}｜スポーツカー・高級車レンタカー 貸出条件くらべ</title>
 <meta name="description" content="{e(desc)}"><link rel="canonical" href="{canonical}">
-<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="theme-color" content="#0f1114"><meta property="og:image" content="https://t-t0823.github.io/sports-rental-joken/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="article">
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="theme-color" content="#0f1114"><meta property="og:image" content="https://sportscar-rental.pages.dev/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="article">
 <style>{STYLE}</style></head><body><div class="wrap">
 <nav><a href="../">トップ（条件くらべ）</a> ／ <a href="./">読みもの一覧</a></nav>
 <h1>{e(title)}</h1><p class="meta">更新日 {TODAY}　／　掲載の条件は各店の公式ページなどで確認したものです。予約の前に必ず公式ページで確認してください。</p>{note}
@@ -233,23 +233,23 @@ def page(path, title, desc, body, canonical):
 <a class="cta" href="../">自分の年齢と免許の年数で判定する →</a>
 <aside class="prbox"><span class="pr">PR</span> スポーツカー以外の普通のレンタカーも、まとめて安く探すなら
   <a href="https://af.moshimo.com/af/c/click?a_id=5919875&amp;p_id=5701&amp;pc_id=15749&amp;pl_id=74036" target="_blank" rel="sponsored noopener">たびらいレンタカーで料金を比較する →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5919875&amp;p_id=5701&amp;pc_id=15749&amp;pl_id=74036" width="1" height="1" style="border:none" alt="" loading="lazy"></aside>
-</div><footer><a href="../privacy.html">運営者情報・プライバシーポリシー・広告について</a></footer></body></html>"""
+</div><footer><a href="../privacy">運営者情報・プライバシーポリシー・広告について</a></footer></body></html>"""
 
 os.makedirs(os.path.join(ROOT, "guide"), exist_ok=True)
 for slug, title, desc, body in GUIDES:
-    open(os.path.join(ROOT, "guide", slug + ".html"), "w").write(page(slug, title, desc, body, BASE + "guide/" + slug + ".html"))
-def lst(items): return '<ul class="list" style="list-style:none;padding:0">' + "".join(f'<li><a href="{s}.html"><b>{e(t)}</b><br><small>{e(ds)}</small></a></li>' for s, t, ds, _ in items) + "</ul>"
+    open(os.path.join(ROOT, "guide", slug + ".html"), "w").write(page(slug, title, desc, body, BASE + "guide/" + slug))
+def lst(items): return '<ul class="list" style="list-style:none;padding:0">' + "".join(f'<li><a href="{s}"><b>{e(t)}</b><br><small>{e(ds)}</small></a></li>' for s, t, ds, _ in items) + "</ul>"
 idx = ("<h2>条件・テーマ別</h2>" + lst([g for g in GUIDES if not g[0].startswith(("area-","car-"))])
        + "<h2>地域別</h2>" + lst([g for g in GUIDES if g[0].startswith("area-")])
        + "<h2>車種別</h2>" + lst([g for g in GUIDES if g[0].startswith("car-")]))
 # トップページの「読みもの」欄も更新
 top = open(os.path.join(ROOT, "index.html")).read()
-links = ('<ul><li><a href="guide/young-21.html">21歳・免許1年でも借りられる店</a></li><li><a href="guide/mt-license-years.html">MT免許の年数の数え方とAT限定解除の注意点</a></li><li><a href="guide/gtr-rental.html">GT-Rをレンタカーで借りるには</a></li><li><a href="guide/at-only.html">AT限定で乗れるスポーツカー・スーパーカー</a></li><li><a href="guide/kansai.html">大阪・関西の店まとめ</a></li><li><a href="guide/kanto.html">東京・関東の店まとめ</a></li></ul>'
-         + '<p class="gl"><b>地域から：</b>' + "".join(f'<a href="guide/{s}.html">{e(n)}</a>' for s, n in REGION_SLUGS) + '</p>'
-         + '<p class="gl"><b>車種から：</b>' + "".join(f'<a href="guide/{s}.html">{e(n)}</a>' for s, n in CAR_SLUGS) + '</p>')
+links = ('<ul><li><a href="guide/young-21">21歳・免許1年でも借りられる店</a></li><li><a href="guide/mt-license-years">MT免許の年数の数え方とAT限定解除の注意点</a></li><li><a href="guide/gtr-rental">GT-Rをレンタカーで借りるには</a></li><li><a href="guide/at-only">AT限定で乗れるスポーツカー・スーパーカー</a></li><li><a href="guide/kansai">大阪・関西の店まとめ</a></li><li><a href="guide/kanto">東京・関東の店まとめ</a></li></ul>'
+         + '<p class="gl"><b>地域から：</b>' + "".join(f'<a href="guide/{s}">{e(n)}</a>' for s, n in REGION_SLUGS) + '</p>'
+         + '<p class="gl"><b>車種から：</b>' + "".join(f'<a href="guide/{s}">{e(n)}</a>' for s, n in CAR_SLUGS) + '</p>')
 top = re.sub(r'(<section class="about panel guides">\s*<h2>読みもの</h2>\s*).*?(\s*</section>)', lambda m: m.group(1) + links + m.group(2), top, count=1, flags=re.S)
 open(os.path.join(ROOT, "index.html"), "w").write(top)
 open(os.path.join(ROOT, "guide", "index.html"), "w").write(page("index", "読みもの一覧", "スポーツカー・高級車レンタカーの貸出条件についての記事一覧です。", "<p>スポーツカー・高級車のレンタカーを借りるときに役立つ記事です。</p>" + idx, BASE + "guide/"))
-urls = [BASE, BASE + "guide/", BASE + "privacy.html"] + [BASE + "guide/" + s + ".html" for s, *_ in GUIDES]
+urls = [BASE, BASE + "guide/", BASE + "privacy"] + [BASE + "guide/" + s for s, *_ in GUIDES]
 open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{BUILT}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 print(len(GUIDES), "guides;", {s: b.count("<tr>") - 1 for s, _, _, b in GUIDES})
