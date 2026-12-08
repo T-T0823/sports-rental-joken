@@ -250,4 +250,5 @@ open(os.path.join(ROOT, "index.html"), "w").write(top)
 open(os.path.join(ROOT, "guide", "index.html"), "w").write(page("index", "読みもの一覧", "スポーツカー・高級車レンタカーの貸出条件についての記事一覧です。", "<p>スポーツカー・高級車のレンタカーを借りるときに役立つ記事です。</p>" + idx, BASE + "guide/"))
 urls = [BASE, BASE + "guide/", BASE + "privacy"] + [BASE + "guide/" + s for s, *_ in GUIDES]
 open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{BUILT}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+open(os.path.join(ROOT, "sitemap.txt"), "w").write("\n".join(urls) + "\n")
 print(len(GUIDES), "guides;", {s: b.count("<tr>") - 1 for s, _, _, b in GUIDES})
