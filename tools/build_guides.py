@@ -231,8 +231,6 @@ def page(path, title, desc, body, canonical):
 <h1>{e(title)}</h1><p class="meta">更新日 {TODAY}　／　掲載の条件は各店の公式ページなどで確認したものです。予約の前に必ず公式ページで確認してください。</p>{note}
 {body}
 <a class="cta" href="../">自分の年齢と免許の年数で判定する →</a>
-<aside class="prbox"><span class="pr">PR</span> スポーツカー以外の普通のレンタカーも、まとめて安く探すなら
-  <a href="https://af.moshimo.com/af/c/click?a_id=5919875&amp;p_id=5701&amp;pc_id=15749&amp;pl_id=74036" target="_blank" rel="sponsored noopener">たびらいレンタカーで料金を比較する →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5919875&amp;p_id=5701&amp;pc_id=15749&amp;pl_id=74036" width="1" height="1" style="border:none" alt="" loading="lazy"></aside>
 </div><footer><a href="../privacy">運営者情報・プライバシーポリシー・広告について</a></footer></body></html>"""
 
 os.makedirs(os.path.join(ROOT, "guide"), exist_ok=True)
